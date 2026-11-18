@@ -2,7 +2,7 @@
 # Build contract: the build image builds Node.js applications, the way the
 # README shows it.
 #
-# `node` and `npm` run as the build user; and the compiled way of the README
+# `node`, `npm` and `nexe` run as the build user in /app; and the compiled way of the README
 # works end to end: a child image compiles a script with nexe against the
 # Node.js the image prepared, the result runs on the mwaeckerlin/nodejs runtime
 # base with the binary as its entrypoint.
@@ -35,6 +35,23 @@ else
             _fail "tool_${tool}" "not installed"
         fi
     done
+
+    WHO=$(docker run --rm --pull=never "${IMAGE}" sh -c 'id -un; pwd' 2>&1 | tr '\n' ' ')
+    if [[ "${WHO}" == "coder /app " ]]; then
+        _pass "runs_as_build_user_in_app"
+    else
+        _fail "runs_as_build_user_in_app" "user and directory are '${WHO}'"
+    fi
+
+    # the node of the official LTS image node:lts-alpine, pulled once
+    docker image inspect node:lts-alpine > /dev/null 2>&1 || docker pull -q node:lts-alpine > /dev/null
+    LTS=$(docker image inspect --format '{{range .Config.Env}}{{println .}}{{end}}' node:lts-alpine 2>/dev/null | sed -n 's/^NODE_VERSION=//p')
+    NODE_VERSION_VALUE=$(docker run --rm --pull=never "${IMAGE}" node -p process.versions.node 2>&1)
+    if [[ -n "${LTS}" && "${NODE_VERSION_VALUE}" == "${LTS%%.*}."* ]]; then
+        _pass "node_is_current_lts"
+    else
+        _fail "node_is_current_lts" "node ${NODE_VERSION_VALUE}, LTS «${LTS}» (docker pull node:lts-alpine)"
+    fi
 
     printf 'console.log("compiled " + (6 * 7))\n' > "${CONTEXT}/main.js"
     cat > "${CONTEXT}/Dockerfile" <<EOF

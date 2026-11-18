@@ -1,6 +1,6 @@
 # NodeJS Build Environment
 
-Docker image to build NodeJS applications. **Not for deployments** — use this image only in build stages of a multi-stage Dockerfile; the final stage of a production image inherits from [mwaeckerlin/nodejs](https://github.com/mwaeckerlin/nodejs), also for a compiled binary, which needs its shared libraries, as shown in the examples below.
+Docker image to build NodeJS applications. **Not for deployments** — use this image only in build stages of a multi-stage Dockerfile; the final stage of a production image inherits from [mwaeckerlin/nodejs](https://github.com/mwaeckerlin/nodejs), also for a compiled binary, which needs its shared libraries, as shown in the examples below. Node.js is the current LTS, the same major version as in [mwaeckerlin/nodejs](https://github.com/mwaeckerlin/nodejs), and comes from [mwaeckerlin/build](https://github.com/mwaeckerlin/build).
 
 ## The Classic Way
 
@@ -74,8 +74,8 @@ CMD ["--trace-uncaught"]
 ## Development
 
 ```bash
-$ npm run build
-$ npm test
+npm run build
+npm test
 ```
 
-`npm test` builds the image and runs `tests/build-contract.sh`: `node`, `npm` and `nexe` are installed, and a script compiled the way shown above runs on `mwaeckerlin/nodejs`. The image is built and published for `linux/amd64` and `linux/arm64` by the reusable workflow of [mwaeckerlin/scratch](https://github.com/mwaeckerlin/scratch#publishing-on-docker-hub); the first build compiles Node.js from source and takes more than an hour per architecture.
+All features are listed in [FEATURES.md](FEATURES.md), all tests in [TESTS.md](TESTS.md), the architecture in [ARCHITECTURE.md](ARCHITECTURE.md). `npm test` checks that every feature has a test, builds the image and runs `tests/build-contract.sh`: `node`, `npm` and `nexe` run as the build user in `/app`, and a script compiled the way shown above runs on `mwaeckerlin/nodejs`. The image is built and published for `linux/amd64` and `linux/arm64` by the reusable workflow of [mwaeckerlin/scratch](https://github.com/mwaeckerlin/scratch#publishing-on-docker-hub); the first build compiles Node.js from source and takes more than an hour per architecture.
