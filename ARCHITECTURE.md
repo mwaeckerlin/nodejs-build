@@ -89,7 +89,7 @@ prepared --> tags : published by the workflow
 | --- | --- | --- |
 | `npm i -g nexe` | `root` | the compiler on the `PATH` |
 | `nexe --clean` | `coder` | an empty `~/.nexe` |
-| `nexe --build` | `coder` | Node.js compiled from source into `~/.nexe/*/out/Release/node` |
+| `nexe --build --make=-j<jobs>` | `coder` | Node.js compiled from source into `~/.nexe/*/out/Release/node`, with as many make jobs as processors, at most one per 2GiB of available memory |
 | `strip -s …`, `upx --lzma` | `coder` | the compiled `node` smaller |
 | `rm app` | `coder` | the output of the one-line script removed from `/app` |
 
@@ -105,6 +105,8 @@ prepared --> tags : published by the workflow
 
 ### 7.1 Publishing Infrastructure
 
+Architecture tags include the GitHub run ID: `latest-run<run-id>-amd64` and `latest-run<run-id>-arm64`. Other image variants use the same pattern. These staging tags remain in the registry after publication; the published runtime tags keep their existing names.
+
 ![Deployment](deployment.svg)
 
 <details>
@@ -119,8 +121,8 @@ node "CI service" [[#ci-service]] {
   node "runner deploy" as join
 }
 node "Image registry" [[#image-registry]] {
-  artifact "latest-amd64" as ta
-  artifact "latest-arm64" as tr
+  artifact "latest-run<run-id>-amd64" as ta
+  artifact "latest-run<run-id>-arm64" as tr
   artifact "latest, YYYYMMDD, version" as all
 }
 amd --> ta : push
@@ -131,7 +133,7 @@ join --> all : join architectures
 
 </details>
 
-Each runner removes the preinstalled SDKs, builds the image natively, runs `npm test` and pushes its architecture tag; the deploy job joins both under every tag once both are green.
+Each runner removes the preinstalled SDKs, builds the image natively, runs `npm test` and pushes its architecture tag; the deploy job joins both under every tag once both are green. `npm test` tests the image that the build step built and builds no image of its own: a second build resolves `FROM mwaeckerlin/build` again and compiles Node.js a second time when the parent was published in between.
 
 ## 8. Cross-cutting Concepts
 
@@ -153,12 +155,15 @@ Compiling Node.js once in this image moves more than an hour of work out of ever
 | --- | --- |
 | A build stage uses the tools | `tests/build-contract.sh`: `node`, `npm`, `nexe` run as `coder` in `/app` |
 | A child compiles a script | `tests/build-contract.sh`: the executable of the README example runs on `mwaeckerlin/nodejs` and prints `compiled 42` |
+| A child reuses the prepared Node.js | `tests/build-contract.sh`: the child build without cache ends within 600s |
+| The test step compiles no Node.js | `tests/pipeline-contract.sh`: no script of `npm test` builds an image |
+| The build step compiles in parallel | `tests/pipeline-contract.sh`: `nexe --build` passes `--make=-j${JOBS}`, and the job count follows processors and available memory |
 
 ## 11. Risks and Technical Debt
 
 ### 11.1 Build Time
 
-A change of a parent image or the rebuild after seven days compiles Node.js again, more than an hour per architecture on the runners of the [CI service](#ci-service).
+A change of a parent image or the rebuild after seven days compiles Node.js again, more than an hour per architecture on the runners of the [CI service](#ci-service). With one make job, the build step took from 3h 45min to more than 5h 56min per architecture, and the runners end a job after 6h; the build therefore runs as many make jobs as processors, bounded by the available memory.
 
 ### 11.2 Left-over Manifest
 

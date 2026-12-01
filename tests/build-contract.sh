@@ -64,15 +64,23 @@ COPY --from=build /app/app /app/app
 ENTRYPOINT ["/app/app"]
 CMD []
 EOF
-    if BUILD=$(docker build --quiet -t "${CHILD}" "${CONTEXT}" 2>&1); then
+    # reusing the prepared Node.js takes seconds, compiling it takes hours; --no-cache runs nexe every time
+    CHILD_LIMIT=600
+    BUILD=$(timeout "${CHILD_LIMIT}" docker build --no-cache --quiet -t "${CHILD}" "${CONTEXT}" 2>&1)
+    STATUS=$?
+    if [[ ${STATUS} -eq 124 ]]; then
+        _fail "child_build_reuses_prepared_node" "the child build ran past ${CHILD_LIMIT}s: nexe compiles Node.js again"
+        _fail "compiled_app_runs_on_runtime_base" "child image not built"
+    elif [[ ${STATUS} -ne 0 ]]; then
+        _fail "compiled_app_runs_on_runtime_base" "child image does not build: ${BUILD}"
+    else
+        _pass "child_build_reuses_prepared_node"
         OUT=$(docker run --rm --pull=never "${CHILD}" 2>&1)
         if [[ "${OUT}" == "compiled 42" ]]; then
             _pass "compiled_app_runs_on_runtime_base"
         else
             _fail "compiled_app_runs_on_runtime_base" "${OUT}"
         fi
-    else
-        _fail "compiled_app_runs_on_runtime_base" "child image does not build: ${BUILD}"
     fi
 fi
 

@@ -1,12 +1,13 @@
 {
   "name": "@mwaeckerlin/nodejs-build",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "scripts": {
     "build": "docker compose build",
     "build:doc": "plantuml -tsvg ARCHITECTURE.md",
     "deploy": "docker compose push",
-    "test": "npm run test:docs && npm run test:contract",
+    "test": "npm run test:docs && npm run test:pipeline && npm run test:contract",
     "test:docs": "bash tests/docs-contract.sh",
-    "test:contract": "npm run build && bash tests/build-contract.sh mwaeckerlin/nodejs-build"
+    "test:pipeline": "bash tests/pipeline-contract.sh",
+    "test:contract": "bash tests/build-contract.sh mwaeckerlin/nodejs-build"
   }
 }
