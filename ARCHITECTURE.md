@@ -7,7 +7,7 @@
 
 ### 1.1 Requirements Overview
 
-The author of a Node.js service starts his build stage with `FROM mwaeckerlin/nodejs-build`, adds `package.json` and `package-lock.json`, runs `npm install`, adds his sources and runs `npm run build`. For a single executable he runs `nexe --build --python=$(which python3) -o app dist/src/main.js`. His final stage is `mwaeckerlin/nodejs`, which takes `dist` and `node_modules`, or the executable as entrypoint. The image is build-only and is published for amd64 and arm64 on the [image registry](#image-registry). The features are listed in [FEATURES.md](FEATURES.md).
+A Node.js image author starts a build stage with `FROM mwaeckerlin/nodejs-build`, copies the package manifests and installs dependencies before adding and compiling the sources. The final stage on `mwaeckerlin/nodejs` receives `dist` and the production dependencies. Alternatively, `nexe --build --python=$(which python3) -o app dist/src/main.js` produces one executable, which becomes that final stage's entrypoint. This build-only image is published for amd64 and arm64 on the [image registry](#image-registry). [FEATURES.md](FEATURES.md) lists the supported behaviour.
 
 ### 1.2 Quality Goals
 
@@ -35,7 +35,7 @@ The author of a Node.js service starts his build stage with `FROM mwaeckerlin/no
 
 ### 3.1 Business Context
 
-Build stages of service images name this image in `FROM`; the image knows nothing of them.
+Service images select this build environment with `FROM`. Their application sources and runtime configuration remain in their own repositories.
 
 ### 3.2 Technical Context
 

@@ -1,10 +1,16 @@
-# NodeJS Build Environment
+# Node.js build environment
 
-Docker image to build NodeJS applications. **Not for deployments** — use this image only in build stages of a multi-stage Dockerfile; the final stage of a production image inherits from [mwaeckerlin/nodejs](https://github.com/mwaeckerlin/nodejs), also for a compiled binary, which needs its shared libraries, as shown in the examples below. Node.js is the current LTS, the same major version as in [mwaeckerlin/nodejs](https://github.com/mwaeckerlin/nodejs), and comes from [mwaeckerlin/build](https://github.com/mwaeckerlin/build).
+**Build Node.js applications and reuse the prepared compiler runtime.**
 
-## The Classic Way
+`mwaeckerlin/nodejs-build` adds the JavaScript compiler `nexe` and a Node.js runtime compiled from source to [mwaeckerlin/build](https://github.com/mwaeckerlin/build). It uses the current Node.js LTS, with the same major version as [mwaeckerlin/nodejs](https://github.com/mwaeckerlin/nodejs).
 
-Docker image to build your NodeJS or React application. E.g. you could do in your Dockerfile to build a NestJS application (`dist`) that includes a React frontend (`build`), so here's an example on how to create an optimized docker image:
+## Image authors
+
+This is a **build-only image**. Use [mwaeckerlin/nodejs](https://github.com/mwaeckerlin/nodejs) for the final production stage. This also applies to a compiled binary, which needs the shared libraries supplied by the runtime image.
+
+### JavaScript applications
+
+For a Node.js application, keep production dependencies in their own stage and install development dependencies in the stage that compiles the sources. This example copies the server output from `dist`; a React frontend also needs its generated `build` directory copied to the location its server serves.
 
 ```Dockerfile
 # install only dependencies,
@@ -35,14 +41,14 @@ COPY --from=build /app/dist /app/dist
 COPY --from=modules /app/node_modules node_modules
 ```
 
-The default `CMD` fits to the output of [mwaeckerlin/schematics](https://github.com/mwaeckerlin/schematics)).
+The default `CMD` runs `/app/dist/src/main`, matching the output of [mwaeckerlin/schematics](https://github.com/mwaeckerlin/schematics).
 
 See also: [mwaeckerlin/nodejs](https://github.com/mwaeckerlin/nodejs)
 
 
-## Use Compiled JavaScript
+### Compiled applications
 
-Project [nexe](https://github.com/nexe/nexe) provides a JavaScript compiler to generate a single optimized all inclusive executable target file. So we can build the final image from scratch and copy only this target, e.g.
+[nexe](https://github.com/nexe/nexe) compiles JavaScript into one executable. The image already contains the compiled Node.js runtime, so child builds can reuse it. The final image copies the resulting executable onto the Node.js runtime base:
 
 ```Dockerfile
 # only copy the necessary files, so a

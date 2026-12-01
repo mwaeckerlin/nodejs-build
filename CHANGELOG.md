@@ -1,4 +1,5 @@
-# Changelog
+- 2026-12-01 **1.0.5**
+    - Documentation separates JavaScript and compiled application examples and explains the runtime libraries required by both
 
 - 2026-11-19 **1.0.4**
     - Node.js 26, the current LTS, from `mwaeckerlin/build`; `nexe` compiles applications against Node.js 26, the version `mwaeckerlin/nodejs` runs
