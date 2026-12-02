@@ -163,7 +163,7 @@ Compiling Node.js once in this image moves more than an hour of work out of ever
 
 ### 11.1 Build Time
 
-A change of a parent image or the rebuild after seven days compiles Node.js again, more than an hour per architecture on the runners of the [CI service](#ci-service). With one make job, the build step took from 3h 45min to more than 5h 56min per architecture, and the runners end a job after 6h; the build therefore runs as many make jobs as processors, bounded by the available memory.
+A change of a parent image or the rebuild after seven days compiles Node.js again, more than an hour per architecture on the runners of the [CI service](#ci-service). With one make job, the build step took from 3h 45min to more than 5h 56min per architecture, and the runners end a job after 6h; the build therefore runs as many make jobs as processors, bounded by the available memory.
 
 ### 11.2 Left-over Manifest
 

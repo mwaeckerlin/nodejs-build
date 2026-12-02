@@ -11,7 +11,7 @@ Register of all tests, sorted by the [FEATURES.md](FEATURES.md) number each test
 
 ## Workflow contract
 
-- **F2** `tests/pipeline-contract.sh` › node_compile_runs_parallel — every `nexe --build` in the Dockerfile passes `--make=-j${JOBS}` (regression: with one make job the build step took more than 5h 56min per architecture on the CI runners).
+- **F2** `tests/pipeline-contract.sh` › node_compile_runs_parallel — every `nexe --build` in the Dockerfile passes `--make=-j${JOBS}` (regression: with one make job the build step took more than 5h 56min per architecture on the CI runners).
 - **F2** `tests/pipeline-contract.sh` › make_jobs_bounded_by_memory — the awk program of the Dockerfile, run on meminfo fixtures, gives as many jobs as processors, at most one per 2GiB of available memory, and one job where memory is short or `MemAvailable` is missing (bad case: an empty value would make `make -j` unbounded).
 - **F3** `tests/pipeline-contract.sh` › test_reads_built_image — no npm script that `npm test` reaches, pre and post scripts included, builds an image, so the test step tests the image of the build step (regression: `npm run build` inside `test:contract` resolved a newly published `mwaeckerlin/build` and compiled Node.js a second time, until the 6h job limit ended the run).
 - **F3** `tests/workflow-contract.sh` of `mwaeckerlin/scratch` — the reusable workflow selects exactly the images a repository publishes; this repository calls it from `.github/workflows/docker.yml`.

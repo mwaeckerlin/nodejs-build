@@ -1,3 +1,7 @@
+- 2026-12-02 **1.0.9**
+    - The make job count compares the number of processors as a number, also where awk would compare the value as a string
+    - Durations in the documentation keep their hours and minutes on one line
+
 - 2026-12-01 **1.0.8**
     - Publication diagrams show the run-specific architecture tags and explain that these staging tags remain in the registry. Runtime tags keep their existing names.
     - `npm test` tests the image of the build step and builds no image of its own; its second build compiled Node.js again whenever `mwaeckerlin/build` was published during the first one, and the run ended at the 6h job limit
